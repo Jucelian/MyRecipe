@@ -171,13 +171,21 @@ fun RecipeApp(viewModel: RecipeViewModel, authViewModel: AuthViewModel) {
     val lifecycleOwner = LocalLifecycleOwner.current
     val recipeToScheduleState = remember { mutableStateOf<Recipe?>(null) }
     val recipeToCookState = remember { mutableStateOf<Recipe?>(null) }
+    val showBirthdayEasterEggState = remember { mutableStateOf(false) }
 
     LaunchedEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event -> if (event == Lifecycle.Event.ON_RESUME) currentUser?.let { viewModel.refreshData(it.username) } }
         lifecycleOwner.lifecycle.addObserver(observer)
     }
     LaunchedEffect(errorMessage) { errorMessage?.let { snackbarHostState.showSnackbar(it); viewModel.clearError() } }
-    LaunchedEffect(currentUser) { currentUser?.let { viewModel.setCurrentOwner(it.username) } }
+    LaunchedEffect(currentUser) { 
+        currentUser?.let { 
+            viewModel.setCurrentOwner(it.username)
+            if (isElmeBirthday(it.username)) {
+                showBirthdayEasterEggState.value = true
+            }
+        } 
+    }
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
@@ -191,6 +199,15 @@ fun RecipeApp(viewModel: RecipeViewModel, authViewModel: AuthViewModel) {
                         Text(text = "ChefMate", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.ExtraBold, color = Color.White, modifier = Modifier.weight(1f))
                     }
                     Spacer(Modifier.width(8.dp))
+                    if (currentUser != null && isElmeBirthday(currentUser.username)) {
+                        IconButton(
+                            onClick = { showBirthdayEasterEggState.value = true },
+                            colors = IconButtonDefaults.iconButtonColors(containerColor = Color(0xFFFF5277).copy(alpha = 0.35f))
+                        ) {
+                            Icon(Icons.Default.Cake, contentDescription = "Birthday Celebration", tint = Color.White)
+                        }
+                        Spacer(Modifier.width(8.dp))
+                    }
                     IconButton(onClick = { authViewModel.logout() }, colors = IconButtonDefaults.iconButtonColors(containerColor = Color.White.copy(alpha = 0.15f))) {
                         Icon(Icons.AutoMirrored.Filled.Logout, contentDescription = "Logout", tint = Color.White)
                     }
@@ -230,6 +247,12 @@ fun RecipeApp(viewModel: RecipeViewModel, authViewModel: AuthViewModel) {
         if (showAddDialogState.value) { AddRecipeDialog(viewModel = viewModel, initialCategory = activeCategoryState.value, onDismiss = { showAddDialogState.value = false }, onRecipeAdded = { viewModel.addRecipe(it.copy(owner = currentUser?.username ?: "")); showAddDialogState.value = false }) }
         if (recipeToScheduleState.value != null) { ScheduleMealDialog(onDismiss = { recipeToScheduleState.value = null }, onSchedule = { d, t -> viewModel.addMealPlan(recipeToScheduleState.value!!, d, t); recipeToScheduleState.value = null; Toast.makeText(context, "Meal scheduled!", Toast.LENGTH_SHORT).show() }) }
         if (recipeToCookState.value != null) { CookingModeDialog(recipe = recipeToCookState.value!!, onDismiss = { recipeToCookState.value = null }) }
+        if (showBirthdayEasterEggState.value && currentUser != null) {
+            BirthdayEasterEggOverlay(
+                username = currentUser.username,
+                onDismiss = { showBirthdayEasterEggState.value = false }
+            )
+        }
     }
 }
 

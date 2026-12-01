@@ -275,6 +275,66 @@ fun ProfileScreen(authViewModel: AuthViewModel, recipeViewModel: RecipeViewModel
                 color = Color.Gray
             )
             
+            if (isElmeBirthday(user?.username)) {
+                var showBirthdaySurprise by remember { mutableStateOf(false) }
+
+                Spacer(modifier = Modifier.height(16.dp))
+
+                Card(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable { showBirthdaySurprise = true },
+                    shape = RoundedCornerShape(20.dp),
+                    colors = CardDefaults.cardColors(
+                        containerColor = Color(0xFFFF5277).copy(alpha = 0.15f)
+                    )
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(16.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Surface(
+                            shape = CircleShape,
+                            color = Color(0xFFFF5277),
+                            modifier = Modifier.size(44.dp)
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Icon(
+                                    imageVector = Icons.Default.Cake,
+                                    contentDescription = null,
+                                    tint = Color.White,
+                                    modifier = Modifier.size(26.dp)
+                                )
+                            }
+                        }
+                        Spacer(modifier = Modifier.width(16.dp))
+                        Column(modifier = Modifier.weight(1f)) {
+                            val name = if (user?.username?.trim().equals("Elmé", ignoreCase = true) == true) "Elmé" else "Elme"
+                            Text(
+                                text = "Happy Birthday, $name! 🎉🎂",
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 16.sp,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                            Text(
+                                text = "Tap to replay floating balloons celebration! 🎈",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+                }
+
+                if (showBirthdaySurprise && user?.username != null) {
+                    BirthdayEasterEggOverlay(
+                        username = user.username,
+                        onDismiss = { showBirthdaySurprise = false }
+                    )
+                }
+            }
+
             Spacer(modifier = Modifier.height(32.dp))
             
             // Stats Row (Modern addition)
